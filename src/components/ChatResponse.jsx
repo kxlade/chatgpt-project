@@ -1,3 +1,5 @@
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 export default function ChatResponse({ messages }) {
     if (!messages.length) return null;
@@ -12,7 +14,17 @@ export default function ChatResponse({ messages }) {
                     </div>
                     <div className="chat-response-answer">
                         <span className="chat-response-label">Assistant</span>
-                        {message.reply ? <p>{message.reply}</p> : <p className="chat-response-thinking">{message.error || "Generating response..."}</p>}
+                        {message.reply ? (
+                            <div className="markdown">
+                                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                    {message.reply}
+                                </ReactMarkdown>
+                            </div>
+                        ) : (
+                            <p className="chat-response-thinking">
+                                {message.error || "Generating response..."}
+                            </p>
+                        )}
                     </div>
                 </article>
             ))}

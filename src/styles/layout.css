@@ -9,8 +9,8 @@
 
 /* ---------- sidebar ---------- */
 .sidebar {
-    position: sticky;
-    top: 0;
+    position: fixed;
+    top: -0.9rem;
     height: 100vh;
     height: 100dvh;
     flex: 0 0 auto;
