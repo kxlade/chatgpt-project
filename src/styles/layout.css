@@ -84,6 +84,7 @@
     flex: 0 0 36px;
     width: 36px;
     height: 36px;
+    opacity: 0;
     place-items: center;
     border-radius: 10px;
     color: var(--muted);
@@ -425,6 +426,10 @@
     &:hover {
         transform: scale(1.09);
     }
+}
+
+.settings{
+    font-size:xx-large;
 }
 
 /* Dedicated touch layout; desktop rules above remain unchanged. */

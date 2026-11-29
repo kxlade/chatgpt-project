@@ -123,7 +123,7 @@ export default function Sidebar({ drawerOpen = false, onClose = () => { } }) {
     };
 
     return (
-        <>
+        <aside>
             <button
                 className={`drawer-backdrop${drawerOpen ? " is-open" : ""}`}
                 type="button"
@@ -236,6 +236,12 @@ export default function Sidebar({ drawerOpen = false, onClose = () => { } }) {
                     </ul>
                 </div>
 
+                <div className="settings">
+                    <button type="button" aria-label="Settings" data-tooltip="Settings">
+                        ⚙
+                    </button>
+                </div>
+
                 {!collapsed && (
                     <div
                         className="sidebar-resize-handle"
@@ -253,6 +259,6 @@ export default function Sidebar({ drawerOpen = false, onClose = () => { } }) {
                     />
                 )}
             </nav>
-        </>
+        </aside>
     );
 }
