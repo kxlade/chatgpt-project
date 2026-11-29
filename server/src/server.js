@@ -1,64 +1,25 @@
-
-// server/src/server.js
-
-import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import express from "express";
 import Groq from "groq-sdk";
-import process from "node:process"
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createChatRouter } from "./routes/chat.js";
+import process from "node:process";
 
-dotenv.config();
+const serverDirectory = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(serverDirectory, "../.env") });
 
 const app = express();
+const groq = process.env.GROQ_API_KEY
+    ? new Groq({ apiKey: process.env.GROQ_API_KEY })
+    : null;
 
 app.use(cors());
 app.use(express.json());
+app.use("/api/chat", createChatRouter(groq));
 
-const groq = new Groq({
-    apiKey: process.env.GROQ_API_KEY,
-});
-
-app.post("/api/chat", async (req, res) => {
-    try {
-        const { message } = req.body;
-
-        if (!message || typeof message !== "string") {
-            return res.status(400).json({
-                error: "A valid message is required",
-            });
-        }
-
-        const completion = await groq.chat.completions.create({
-            messages: [
-                {
-                    role: "user",
-                    content: message,
-                },
-            ],
-            model: "openai/gpt-oss-20b",
-            stream: true,
-        });
-
-        res.setHeader("Content-Type", "text/plain; charset=utf-8");
-        res.setHeader("Cache-Control", "no-cache, no-transform");
-        res.setHeader("Transfer-Encoding", "chunked");
-
-        for await (const chunk of completion) {
-            const content = chunk.choices[0]?.delta?.content;
-            if (content) res.write(content);
-        }
-        res.end();
-
-    } catch (error) {
-        console.error("Groq API error:", error.message);
-
-        if (res.headersSent) return res.end();
-        res.status(500).json({
-            error: "Something went wrong processing your request",
-        });
-    }
-});
-
-app.listen(process.env.PORT || 5000, () => {
-    console.log("Server running");
+const port = Number(process.env.PORT) || 5000;
+app.listen(port, "127.0.0.1", () => {
+    console.log(`Chat API listening on http://127.0.0.1:${port}`);
 });
